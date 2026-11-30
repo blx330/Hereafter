@@ -38,7 +38,7 @@ private struct CapsuleDestinationView: View {
 
     var body: some View {
         if capsule.isOpened {
-            Text("Opened \(capsule.title)")
+            ThenVsNowView(capsule: capsule)
         } else {
             LockedCapsuleView(capsule: capsule, location: location, clock: clock)
         }
@@ -62,7 +62,7 @@ private struct CapsuleMap: View {
             ForEach(capsules) { capsule in
                 Annotation(capsule.title, coordinate: capsule.coordinate) {
                     Button { viewModel.selectedCapsule = capsule } label: {
-                        CapsulePinView(isOpened: capsule.isOpened)
+                        ObservedPin(capsule: capsule)
                     }
                     .buttonStyle(.plain)
                 }
@@ -72,6 +72,16 @@ private struct CapsuleMap: View {
             MapUserLocationButton()
             MapCompass()
         }
+    }
+}
+
+/// Reads `isOpened` inside its own `body` so Observation tracks it; reads made directly in the
+/// `Map` content builder are not tracked, which left opened capsules showing a padlock.
+private struct ObservedPin: View {
+    let capsule: Capsule
+
+    var body: some View {
+        CapsulePinView(isOpened: capsule.isOpened)
     }
 }
 

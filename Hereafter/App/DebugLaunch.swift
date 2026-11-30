@@ -5,11 +5,13 @@ import SwiftData
 import UIKit
 
 /// UI-test scaffolding, compiled into Debug builds only. `-uiTesting` swaps in an in-memory store with one
-/// sealed capsule whose date condition is already met, and parks the debug location 300 m away from it.
+/// sealed capsule whose date condition is already met, and parks the debug location 300 m away from it
+/// (or 10 m away with `-uiTestingNearby`, so the capsule can be opened).
 enum DebugLaunch {
     static let sampleCoordinate = CLLocationCoordinate2D(latitude: 39.9522, longitude: -75.1932)
 
     static var isUITesting: Bool { ProcessInfo.processInfo.arguments.contains("-uiTesting") }
+    private static var startsNearby: Bool { ProcessInfo.processInfo.arguments.contains("-uiTestingNearby") }
 
     static func makeSeededContainer(location: LocationService, clock: ClockService) throws -> ModelContainer {
         let container = try ModelContainer(
@@ -24,7 +26,7 @@ enum DebugLaunch {
         container.mainContext.insert(capsule)
         try container.mainContext.save()
         location.overrideCoordinate = CLLocationCoordinate2D(
-            latitude: sampleCoordinate.latitude + 300.0 / 111_000, longitude: sampleCoordinate.longitude)
+            latitude: sampleCoordinate.latitude + (startsNearby ? 10.0 : 300.0) / 111_000, longitude: sampleCoordinate.longitude)
         return container
     }
 

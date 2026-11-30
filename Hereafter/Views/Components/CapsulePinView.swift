@@ -9,7 +9,7 @@ struct CapsulePinView: View {
             .font(.system(size: 14, weight: .bold))
             .foregroundStyle(.white)
             .frame(width: 34, height: 34)
-            .background(isOpened ? Color.green : Color.accentColor, in: Circle())
+            .background(isOpened ? Color.green : Color(.accent), in: Circle())
             .overlay(Circle().stroke(.white, lineWidth: 2))
             .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
             .accessibilityLabel(isOpened ? "Opened capsule" : "Locked capsule")

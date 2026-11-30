@@ -21,6 +21,7 @@ struct HereafterApp: App {
     var body: some Scene {
         WindowGroup {
             CapsuleMapView(location: location)
+                .tint(Color(.accent))
                 .environment(location)
                 .environment(clock)
                 .task { location.start() }
