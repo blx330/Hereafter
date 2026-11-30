@@ -4,6 +4,7 @@ import SwiftUI
 
 struct CapsuleMapView: View {
     @Query(sort: \Capsule.createdAt, order: .reverse) private var capsules: [Capsule]
+    @Environment(ClockService.self) private var clock
     @State private var viewModel: CapsuleMapViewModel
 
     init(location: LocationService) {
@@ -20,6 +21,9 @@ struct CapsuleMapView: View {
                 .toolbarBackground(.visible, for: .navigationBar)
                 .navigationDestination(item: $viewModel.selectedCapsule) { capsule in
                     Text(capsule.title)
+                }
+                .sheet(isPresented: $viewModel.isShowingCreate) {
+                    CreateCapsuleView(location: viewModel.location, clock: clock)
                 }
                 .onChange(of: viewModel.location.overrideKey) { viewModel.recenter() }
         }
