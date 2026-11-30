@@ -20,12 +20,27 @@ struct CapsuleMapView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .navigationDestination(item: $viewModel.selectedCapsule) { capsule in
-                    Text(capsule.title)
+                    CapsuleDestinationView(capsule: capsule, location: viewModel.location, clock: clock)
                 }
                 .sheet(isPresented: $viewModel.isShowingCreate) {
                     CreateCapsuleView(location: viewModel.location, clock: clock)
                 }
                 .onChange(of: viewModel.location.overrideKey) { viewModel.recenter() }
+        }
+    }
+}
+
+/// Locked capsules show the detail screen; once opened, the same destination swaps to Then vs. Now.
+private struct CapsuleDestinationView: View {
+    let capsule: Capsule
+    let location: LocationService
+    let clock: ClockService
+
+    var body: some View {
+        if capsule.isOpened {
+            Text("Opened \(capsule.title)")
+        } else {
+            LockedCapsuleView(capsule: capsule, location: location, clock: clock)
         }
     }
 }

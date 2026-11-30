@@ -90,12 +90,8 @@ private struct PhotoSection: View {
     var body: some View {
         Section {
             ZStack {
-                if let image = viewModel.previewImage {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    Rectangle().fill(.quaternary)
+                FilledImage(image: viewModel.previewImage)
+                if viewModel.previewImage == nil {
                     Image(systemName: "photo.on.rectangle.angled")
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
