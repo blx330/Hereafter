@@ -47,6 +47,26 @@ final class HereafterUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Opened capsule"].waitForExistence(timeout: 5), "pin should flip to opened")
     }
 
+    func testDebugLocationOverrideUnlocksCapsule() throws {
+        app.launch()
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+
+        XCTAssertTrue(app.switches["Override location"].waitForExistence(timeout: 5))
+        app.buttons["Jump to a capsule"].tap()
+        let menuItem = app.buttons["UI test capsule"]
+        XCTAssertTrue(menuItem.waitForExistence(timeout: 5))
+        menuItem.tap()
+        attachScreenshot(named: "settings")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        openSeededCapsule()
+        let open = app.buttons["Open capsule"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertTrue(open.isEnabled, "jumping to the capsule should satisfy the 50 m condition")
+    }
+
     /// Catches layout overflow, e.g. an aspect-filled image widening its container past the screen.
     private func assertFitsOnScreen(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         let screen = app.windows.firstMatch.frame

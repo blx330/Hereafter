@@ -22,6 +22,16 @@ struct CapsuleMapView: View {
                 .navigationDestination(item: $viewModel.selectedCapsule) { capsule in
                     CapsuleDestinationView(capsule: capsule, location: viewModel.location, clock: clock)
                 }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink {
+                            SettingsView(location: viewModel.location, clock: clock)
+                        } label: {
+                            Image(systemName: "gearshape")
+                        }
+                        .accessibilityLabel("Settings")
+                    }
+                }
                 .sheet(isPresented: $viewModel.isShowingCreate) {
                     CreateCapsuleView(location: viewModel.location, clock: clock)
                 }
