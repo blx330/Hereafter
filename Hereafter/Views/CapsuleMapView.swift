@@ -1,0 +1,108 @@
+import MapKit
+import SwiftData
+import SwiftUI
+
+struct CapsuleMapView: View {
+    @Query(sort: \Capsule.createdAt, order: .reverse) private var capsules: [Capsule]
+    @State private var viewModel: CapsuleMapViewModel
+
+    init(location: LocationService) {
+        _viewModel = State(initialValue: CapsuleMapViewModel(location: location))
+    }
+
+    var body: some View {
+        @Bindable var viewModel = viewModel
+        NavigationStack {
+            CapsuleMap(capsules: capsules, viewModel: viewModel)
+                .safeAreaInset(edge: .bottom) { MapOverlay(isEmpty: capsules.isEmpty, viewModel: viewModel) }
+                .navigationTitle("Hereafter")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .navigationDestination(item: $viewModel.selectedCapsule) { capsule in
+                    Text(capsule.title)
+                }
+                .onChange(of: viewModel.location.overrideKey) { viewModel.recenter() }
+        }
+    }
+}
+
+private struct CapsuleMap: View {
+    let capsules: [Capsule]
+    @Bindable var viewModel: CapsuleMapViewModel
+
+    var body: some View {
+        Map(position: $viewModel.position) {
+            UserAnnotation()
+            if let fake = viewModel.location.overrideCoordinate {
+                Annotation("You (debug)", coordinate: fake) {
+                    Image(systemName: "person.circle.fill")
+                        .font(.title)
+                        .foregroundStyle(.white, .purple)
+                }
+            }
+            ForEach(capsules) { capsule in
+                Annotation(capsule.title, coordinate: capsule.coordinate) {
+                    Button { viewModel.selectedCapsule = capsule } label: {
+                        CapsulePinView(isOpened: capsule.isOpened)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .mapControls {
+            MapUserLocationButton()
+            MapCompass()
+        }
+    }
+}
+
+private struct MapOverlay: View {
+    let isEmpty: Bool
+    let viewModel: CapsuleMapViewModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let hint = viewModel.buryHint {
+                HintLabel(text: hint, showsSettingsLink: viewModel.location.isDenied)
+            } else if isEmpty {
+                HintLabel(text: "Bury a photo here. It opens when you come back.", showsSettingsLink: false)
+            }
+            Button(action: viewModel.buryTapped) {
+                Label("Bury here", systemImage: "plus")
+                    .font(.headline)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .disabled(!viewModel.canBury)
+            .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+        }
+        .padding(.bottom, 8)
+    }
+}
+
+private struct HintLabel: View {
+    let text: String
+    let showsSettingsLink: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(text)
+            if showsSettingsLink, let url = URL(string: UIApplication.openSettingsURLString) {
+                Link("Settings", destination: url).bold()
+            }
+        }
+        .font(.footnote)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: SwiftUI.Capsule())
+    }
+}
+
+extension LocationService {
+    /// Equatable stand-in for the non-Equatable override coordinate, for `onChange`.
+    var overrideKey: [Double]? {
+        overrideCoordinate.map { [$0.latitude, $0.longitude] }
+    }
+}
