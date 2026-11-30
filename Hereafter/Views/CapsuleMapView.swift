@@ -63,11 +63,14 @@ private struct CapsuleMap: View {
         Map(position: $viewModel.position) {
             UserAnnotation()
             if let fake = viewModel.location.overrideCoordinate {
-                Annotation("You (debug)", coordinate: fake) {
-                    Image(systemName: "person.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(.white, .purple)
-                }
+                // Debug position as overlays, not an Annotation: overlays draw under pins and never take
+                // taps, so "Jump to a capsule" (which lands exactly on a pin) can't block opening it.
+                MapCircle(center: fake, radius: Proximity.unlockRadius)
+                    .foregroundStyle(.purple.opacity(0.12))
+                    .stroke(.purple.opacity(0.6), lineWidth: 1)
+                MapCircle(center: fake, radius: 6)
+                    .foregroundStyle(.purple)
+                    .stroke(.white, lineWidth: 2)
             }
             ForEach(capsules) { capsule in
                 Annotation(capsule.title, coordinate: capsule.coordinate) {

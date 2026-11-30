@@ -47,21 +47,24 @@ struct CreateCapsuleView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 6) {
-                    if let hint = viewModel.validationMessage {
-                        Text(hint).font(.footnote).foregroundStyle(.secondary)
+                // Hidden while typing so it doesn't ride the keyboard and squeeze the form.
+                if !noteFocused {
+                    VStack(spacing: 6) {
+                        if let hint = viewModel.validationMessage {
+                            Text(hint).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Button {
+                            if viewModel.save(in: modelContext) { dismiss() }
+                        } label: {
+                            Text("Bury it here").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
+                        .disabled(!viewModel.canSave)
                     }
-                    Button {
-                        if viewModel.save(in: modelContext) { dismiss() }
-                    } label: {
-                        Text("Bury it here").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .disabled(!viewModel.canSave)
+                    .padding()
+                    .background(.bar)
                 }
-                .padding()
-                .background(.bar)
             }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }

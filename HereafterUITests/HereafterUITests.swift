@@ -67,6 +67,37 @@ final class HereafterUITests: XCTestCase {
         XCTAssertTrue(open.isEnabled, "jumping to the capsule should satisfy the 50 m condition")
     }
 
+    /// Drives the real system PhotosPicker; needs at least one photo in the simulator's library
+    /// (`xcrun simctl addmedia booted some.jpg`).
+    func testBuryingACapsuleAddsAPin() throws {
+        app.launch()
+        let bury = app.buttons["Bury here"]
+        XCTAssertTrue(bury.waitForExistence(timeout: 10))
+        bury.tap()
+
+        app.buttons["Choose a photo"].tap()
+        // The system picker is out-of-process and its grid isn't reliably queryable, so wait for it to
+        // finish loading and tap the first thumbnail by position (top-left cell, under the header).
+        sleep(6)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.16, dy: 0.43)).tap()
+
+        XCTAssertTrue(app.buttons["Choose a different photo"].waitForExistence(timeout: 20), "picked photo didn't load")
+        let note = app.textFields["Dear future me…"]
+        note.tap()
+        note.typeText("Bench by the lake")
+        app.buttons["Done"].tap()
+        app.buttons["Next visit"].tap()
+        attachScreenshot(named: "create-capsule")
+
+        let save = app.buttons["Bury it here"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+
+        XCTAssertTrue(bury.waitForExistence(timeout: 5), "sheet should dismiss")
+        let pins = app.buttons.matching(identifier: "Locked capsule")
+        XCTAssertEqual(pins.count, 2, "seeded capsule + the one just buried")
+    }
+
     /// Catches layout overflow, e.g. an aspect-filled image widening its container past the screen.
     private func assertFitsOnScreen(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         let screen = app.windows.firstMatch.frame
