@@ -11,6 +11,8 @@ SwiftUI · iOS 17+ · MVVM with `@Observable` view models · SwiftData · Core L
 4. **Then vs. Now**: a drag slider wipes between the buried photo and a new one.
 5. **Settings**: location status; Debug builds add location/date overrides.
 
+Both capsule screens (3 and 4) have a trash button that deletes the capsule after a confirmation. This works on sealed capsules too, so you can delete one without opening it.
+
 ## Design notes
 - `LocationService` and `ClockService` are the only sources of "where" and "now". Debug overrides are injected there, so every screen reacts. (`ClockService` rather than `Clock`, to avoid shadowing Swift's `Clock` protocol.)
 - Unlock and proximity rules are pure functions in `CapsuleRules.swift`.
@@ -24,7 +26,7 @@ xcodebuild test -project Hereafter.xcodeproj -scheme Hereafter \
 ```
 `iPhone 17` ships with both the iOS 26 and iOS 27 runtimes. If your Xcode doesn't have it, substitute any name from `xcrun simctl list devices available` (append `,OS=<version>` if that device only exists on an older runtime).
 
-Unit tests (Swift Testing) cover rules, services, the model, and every view model. UI tests (XCTest) launch with `-uiTesting`, a Debug-only in-memory store with one seeded capsule, and drive map → detail → open → Then vs. Now and the settings override.
+Unit tests (Swift Testing) cover rules, services, the model, and every view model. UI tests (XCTest) launch with `-uiTesting`, a Debug-only in-memory store with one seeded capsule, and drive map → detail → open → Then vs. Now, deleting a sealed capsule, and the settings override.
 
 The bury UI test taps the system photo picker by position, so it skips itself on simulators where that tap misses (seen on iOS 27) or the photo library is empty.
 
