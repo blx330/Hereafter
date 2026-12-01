@@ -1,5 +1,6 @@
 import MapKit
 import Observation
+import SwiftData
 import SwiftUI
 
 @Observable
@@ -7,6 +8,7 @@ final class CapsuleMapViewModel {
     var position: MapCameraPosition = .userLocation(fallback: .automatic)
     var selectedCapsule: Capsule?
     var isShowingCreate = false
+    var errorMessage: String?
 
     @ObservationIgnored let location: LocationService
 
@@ -25,6 +27,23 @@ final class CapsuleMapViewModel {
     func buryTapped() {
         guard canBury else { return }
         isShowingCreate = true
+    }
+
+    /// Works on sealed capsules too. Leaves the detail screen before deleting, so that screen never
+    /// renders a deleted model. On failure the capsule is restored and the error is shown on the map.
+    @discardableResult
+    func delete(_ capsule: Capsule, in context: ModelContext) -> Bool {
+        if selectedCapsule == capsule { selectedCapsule = nil }
+        context.delete(capsule)
+        do {
+            try context.save()
+            errorMessage = nil
+            return true
+        } catch {
+            context.rollback()
+            errorMessage = "Couldn't delete the capsule: \(error.localizedDescription)"
+            return false
+        }
     }
 
     /// Follows the debug override when set; otherwise tracks the real user location.
