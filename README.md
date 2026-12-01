@@ -26,5 +26,7 @@ If that simulator isn't installed for your newest iOS runtime, pin one that is (
 
 Unit tests (Swift Testing) cover rules, services, the model, and every view model. UI tests (XCTest) launch with `-uiTesting`, a Debug-only in-memory store with one seeded capsule, and drive map → detail → open → Then vs. Now and the settings override.
 
+The bury UI test taps the system photo picker by position, so it skips itself on simulators where that tap misses (seen on iOS 27) or the photo library is empty.
+
 ## Demo tip
 In a Debug build: Settings → Override location → *Jump to a capsule*, and Override date to satisfy a date condition.
