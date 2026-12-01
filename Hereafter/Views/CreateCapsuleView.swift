@@ -116,6 +116,8 @@ private struct PhotoSection: View {
             PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
                 Label(pickerTitle, systemImage: "photo.on.rectangle")
             }
+            // A second pick while the first is still loading could finish out of order and win.
+            .disabled(viewModel.isLoadingPhoto)
         }
     }
 }
