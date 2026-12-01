@@ -20,9 +20,9 @@ SwiftUI · iOS 17+ · MVVM with `@Observable` view models · SwiftData · Core L
 ## Testing
 ```sh
 xcodebuild test -project Hereafter.xcodeproj -scheme Hereafter \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+  -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
-If that simulator isn't installed for your newest iOS runtime, pin one that is (e.g. append `,OS=26.5`) or pick any name from `xcrun simctl list devices available`.
+`iPhone 17` ships with both the iOS 26 and iOS 27 runtimes. If your Xcode doesn't have it, substitute any name from `xcrun simctl list devices available` (append `,OS=<version>` if that device only exists on an older runtime).
 
 Unit tests (Swift Testing) cover rules, services, the model, and every view model. UI tests (XCTest) launch with `-uiTesting`, a Debug-only in-memory store with one seeded capsule, and drive map → detail → open → Then vs. Now and the settings override.
 
