@@ -67,6 +67,23 @@ final class HereafterUITests: XCTestCase {
         XCTAssertTrue(open.isEnabled, "jumping to the capsule should satisfy the 50 m condition")
     }
 
+    func testDeletingASealedCapsuleRemovesItsPin() throws {
+        app.launch()
+        openSeededCapsule()
+
+        let delete = app.buttons["Delete capsule"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        let confirm = app.buttons["Delete"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "deleting should ask for confirmation")
+        attachScreenshot(named: "delete-confirmation")
+        confirm.tap()
+
+        XCTAssertTrue(app.buttons["Bury here"].waitForExistence(timeout: 5), "should return to the map")
+        let pin = app.buttons["Locked capsule"]
+        XCTAssertTrue(pin.waitForNonExistence(timeout: 5), "deleted capsule's pin should be gone")
+    }
+
     /// Drives the real system PhotosPicker; needs at least one photo in the simulator's library
     /// (`xcrun simctl addmedia booted some.jpg`). Skips rather than fails when the positional tap doesn't
     /// land on a thumbnail, since the picker's layout varies across iOS versions.

@@ -5,6 +5,7 @@ import SwiftUI
 struct CapsuleMapView: View {
     @Query(sort: \Capsule.createdAt, order: .reverse) private var capsules: [Capsule]
     @Environment(ClockService.self) private var clock
+    @Environment(\.modelContext) private var modelContext
     @State private var viewModel: CapsuleMapViewModel
 
     init(location: LocationService) {
@@ -20,7 +21,9 @@ struct CapsuleMapView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .navigationDestination(item: $viewModel.selectedCapsule) { capsule in
-                    CapsuleDestinationView(capsule: capsule, location: viewModel.location, clock: clock)
+                    CapsuleDestinationView(capsule: capsule, location: viewModel.location, clock: clock) {
+                        viewModel.delete(capsule, in: modelContext)
+                    }
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -36,21 +39,53 @@ struct CapsuleMapView: View {
                     CreateCapsuleView(location: viewModel.location, clock: clock)
                 }
                 .onChange(of: viewModel.location.overrideKey) { viewModel.recenter() }
+                .alert(
+                    "Couldn't delete",
+                    isPresented: Binding(
+                        get: { viewModel.errorMessage != nil },
+                        set: { if !$0 { viewModel.errorMessage = nil } })
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(viewModel.errorMessage ?? "")
+                }
         }
     }
 }
 
 /// Locked capsules show the detail screen; once opened, the same destination swaps to Then vs. Now.
+/// Both get the same delete button, so sealed capsules can be deleted too.
 private struct CapsuleDestinationView: View {
     let capsule: Capsule
     let location: LocationService
     let clock: ClockService
+    let onDelete: () -> Void
+    @State private var isConfirmingDelete = false
 
     var body: some View {
-        if capsule.isOpened {
-            ThenVsNowView(capsule: capsule)
-        } else {
-            LockedCapsuleView(capsule: capsule, location: location, clock: clock)
+        Group {
+            if capsule.isOpened {
+                ThenVsNowView(capsule: capsule)
+            } else {
+                LockedCapsuleView(capsule: capsule, location: location, clock: clock)
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(role: .destructive) { isConfirmingDelete = true } label: {
+                    Image(systemName: "trash")
+                }
+                .accessibilityLabel("Delete capsule")
+            }
+        }
+        .confirmationDialog(
+            "Delete \u{201C}\(capsule.title)\u{201D}?", isPresented: $isConfirmingDelete, titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive, action: onDelete)
+        } message: {
+            Text(capsule.isOpened
+                ? "Its photos and note will be gone for good."
+                : "It hasn't been opened yet. Its photo and note will be gone for good, unseen.")
         }
     }
 }
