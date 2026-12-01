@@ -20,10 +20,14 @@ struct CreateCapsuleView: View {
             Form {
                 PhotoSection(viewModel: viewModel, pickerItem: $pickerItem)
 
-                Section("A note to future you") {
+                Section {
                     TextField("Dear future me…", text: $viewModel.note, axis: .vertical)
                         .lineLimit(4...10)
                         .focused($noteFocused)
+                } header: {
+                    Text("A note to future you")
+                } footer: {
+                    Text("The first line becomes the capsule's name on the map.")
                 }
 
                 UnlockConditionSection(viewModel: viewModel)
