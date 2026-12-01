@@ -42,9 +42,18 @@ struct CapsuleDetailViewModelTests {
     @Test func unknownLocationIsFullyBlurredAndLocked() throws {
         let sut = try makeSUT()
         #expect(sut.vm.distance == nil)
-        #expect(sut.vm.distanceText == "Locating…")
         #expect(sut.vm.blurRadius == Proximity.maxBlur)
         #expect(!sut.vm.canOpen)
+    }
+
+    @Test func distanceTextExplainsWhyThereIsNoDistance() {
+        #expect(CapsuleDetailViewModel.distanceText(distance: nil, isLocationDenied: false) == "Locating…")
+        #expect(CapsuleDetailViewModel.distanceText(distance: nil, isLocationDenied: true) == "Location access is off")
+    }
+
+    /// A debug override still yields a distance while the real permission is denied.
+    @Test func distanceTextPrefersAKnownDistanceOverDeniedStatus() {
+        #expect(CapsuleDetailViewModel.distanceText(distance: 10, isLocationDenied: true) == "You're here")
     }
 
     @Test func checklistReflectsEachCondition() throws {

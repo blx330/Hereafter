@@ -31,7 +31,12 @@ final class CapsuleDetailViewModel {
     var distance: CLLocationDistance? { location.distance(to: capsule.coordinate) }
 
     var distanceText: String {
-        guard let distance else { return "Locating…" }
+        Self.distanceText(distance: distance, isLocationDenied: location.isDenied)
+    }
+
+    /// Pure so the denied case is testable without faking Core Location's authorization.
+    static func distanceText(distance: CLLocationDistance?, isLocationDenied: Bool) -> String {
+        guard let distance else { return isLocationDenied ? "Location access is off" : "Locating…" }
         if distance <= Proximity.unlockRadius { return "You're here" }
         let measurement = Measurement(value: distance, unit: UnitLength.meters)
         return measurement.formatted(.measurement(width: .abbreviated, usage: .road)) + " away"
